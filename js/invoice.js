@@ -43,14 +43,17 @@
     return { ymd: ymd, n: n, text: "INV-" + ymd + "-" + String(n).padStart(3, "0") };
   }
   var suggested = suggestNo();
-  function commitNo() {
-    if ($("inv-no").value.trim() === suggested.text) {
-      try { localStorage.setItem(SEQ_KEY, JSON.stringify({ ymd: suggested.ymd, n: suggested.n })); } catch (e) {}
-      suggested = suggestNo();
-      $("inv-no").value = suggested.text;
-      render();
-    }
+  var API = window.BantuinAPI, currentId = null;
+
+  // Nomor berikutnya diambil dari database (nomor terakhir hari ini + 1)
+  function refreshSuggestedNo() {
+    var d = suggested.ymd;
+    return API.latestNo("INV-" + d + "-").then(function (last) {
+      var n = last ? (parseInt(last.split("-")[2], 10) || 0) + 1 : 1;
+      suggested = { ymd: d, n: n, text: "INV-" + d + "-" + String(n).padStart(3, "0") };
+    }).catch(function () { /* offline: pakai saran lokal */ });
   }
+  function commitNo() { /* nomor kini ditentukan saat simpan ke database */ }
 
   /* ---------- baris item ---------- */
   function addItem(data) {
@@ -281,11 +284,101 @@
     commitNo();
   }
 
+  /* ---------- database: simpan & riwayat ---------- */
+  function setEditing(id) {
+    currentId = id || null;
+    $("btn-save").textContent = currentId ? "Perbarui Pesanan" : "Simpan Pesanan";
+  }
+
+  function collect() {
+    var state = render();
+    return {
+      id: currentId,
+      invoice_no: $("inv-no").value.trim(),
+      customer_name: $("cust-name").value.trim(),
+      phone: $("cust-phone").value.trim(),
+      address: $("cust-addr").value.trim() || null,
+      notes: $("notes").value.trim() || null,
+      order_date: $("inv-date").value || todayISO(),
+      status: $("status").value,
+      items: state.items.filter(function (i) { return i.qty > 0; })
+    };
+  }
+
+  function saveOrder() {
+    var o = collect();
+    if (!o.items.length) { say("Isi minimal satu item dengan qty dan harga.", "err"); return; }
+    if (!o.customer_name) { say("Nama pelanggan belum diisi.", "err"); $("cust-name").focus(); return; }
+    if (!o.phone) { say("No. telepon belum diisi.", "err"); $("cust-phone").focus(); return; }
+    if (!o.invoice_no) { say("No. invoice belum diisi.", "err"); return; }
+    var btn = $("btn-save"); btn.disabled = true; say("Menyimpan...");
+    API.save(o).then(function (row) {
+      setEditing(row.id);
+      say("Pesanan " + row.invoice_no + " tersimpan di database (total " + rp(row.total) + ").", "ok");
+      return refreshSuggestedNo().then(loadHistory);
+    }).catch(function (e) {
+      if (e.code === "23505") { say("No. invoice " + o.invoice_no + " sudah dipakai. Ganti nomornya.", "err"); }
+      else { say("Gagal menyimpan: " + e.message, "err"); }
+    }).then(function () { btn.disabled = false; });
+  }
+
+  function fill(row) {
+    setEditing(row.id);
+    $("inv-no").value = row.invoice_no;
+    $("inv-date").value = row.order_date;
+    $("status").value = row.status;
+    $("cust-name").value = row.customer_name;
+    $("cust-phone").value = row.phone || "";
+    $("cust-addr").value = row.address || "";
+    $("notes").value = row.notes || "";
+    itemsEl.innerHTML = "";
+    (row.bantuin_order_items || []).forEach(function (i) { addItem({ name: i.item_name, qty: i.qty, price: Number(i.unit_price) }); });
+    if (!itemsEl.children.length) addItem();
+    render();
+    say("Pesanan " + row.invoice_no + " dibuka. Ubah lalu klik Perbarui Pesanan.", "ok");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  var histTimer = null;
+  function loadHistory() {
+    var body = $("hist-body");
+    return API.list($("hist-q").value.trim()).then(function (rows) {
+      body.innerHTML = "";
+      if (!rows.length) { var tr0 = document.createElement("tr"); var c = td("Belum ada pesanan tersimpan.", "empty"); c.colSpan = 6; tr0.appendChild(c); body.appendChild(tr0); return; }
+      rows.forEach(function (r) {
+        var tr = document.createElement("tr");
+        tr.appendChild(td(r.invoice_no));
+        tr.appendChild(td(fmtDate(r.order_date)));
+        var nm = td(r.customer_name + (r.phone ? " \u00b7 " + r.phone : "")); tr.appendChild(nm);
+        tr.appendChild(td(rp(Number(r.total)), "num"));
+        var st = document.createElement("td"), sel = document.createElement("select"); sel.className = "st st-" + r.status;
+        ["baru", "dikerjakan", "selesai", "dibayar", "batal"].forEach(function (v) { var o = document.createElement("option"); o.value = v; o.textContent = v.charAt(0).toUpperCase() + v.slice(1); if (v === r.status) o.selected = true; sel.appendChild(o); });
+        sel.addEventListener("change", function () { sel.className = "st st-" + sel.value; API.setStatus(r.id, sel.value).catch(function (e) { say("Gagal ubah status: " + e.message, "err"); }); });
+        st.appendChild(sel); tr.appendChild(st);
+        var act = document.createElement("td"); act.className = "acts";
+        var open = document.createElement("button"); open.type = "button"; open.className = "btn btn-line sm"; open.textContent = "Buka";
+        open.addEventListener("click", function () { API.get(r.id).then(fill).catch(function (e) { say("Gagal membuka: " + e.message, "err"); }); });
+        var del = document.createElement("button"); del.type = "button"; del.className = "btn btn-danger-ghost sm"; del.textContent = "Hapus";
+        var armed = null;
+        del.addEventListener("click", function () {
+          if (!armed) { del.textContent = "Yakin hapus?"; armed = setTimeout(function () { armed = null; del.textContent = "Hapus"; }, 4000); return; }
+          clearTimeout(armed);
+          API.remove(r.id).then(function () { if (currentId === r.id) setEditing(null); return loadHistory(); }).catch(function (e) { say("Gagal menghapus: " + e.message, "err"); });
+        });
+        act.appendChild(open); act.appendChild(del); tr.appendChild(act);
+        body.appendChild(tr);
+      });
+    }).catch(function (e) {
+      body.innerHTML = ""; var tr = document.createElement("tr"); var c = td("Gagal memuat riwayat: " + e.message, "empty"); c.colSpan = 6; tr.appendChild(c); body.appendChild(tr);
+      if (/login|Sesi/i.test(e.message)) location.replace("admin.html?next=invoice");
+    });
+  }
+
   function resetAll() {
     $("cust-name").value = ""; $("cust-phone").value = ""; $("cust-addr").value = ""; $("notes").value = "";
     itemsEl.innerHTML = ""; addItem();
-    $("inv-date").value = todayISO();
-    suggested = suggestNo(); $("inv-no").value = suggested.text;
+    $("inv-date").value = todayISO(); $("status").value = "baru"; setEditing(null);
+    $("inv-no").value = suggested.text;
     say(""); render();
   }
 
@@ -295,12 +388,16 @@
   addItem();
   renderPay();
   render();
+  refreshSuggestedNo().then(function () { if (!currentId && !$("cust-name").value) { $("inv-no").value = suggested.text; render(); } });
+  loadHistory();
 
+  $("btn-save").addEventListener("click", saveOrder);
+  $("hist-q").addEventListener("input", function () { clearTimeout(histTimer); histTimer = setTimeout(loadHistory, 300); });
   $("add-item").addEventListener("click", function () { var r = addItem(); render(); r.querySelector(".i-name").focus(); });
   ["inv-no", "inv-date", "cust-name", "cust-phone", "cust-addr", "notes"].forEach(function (id) { $(id).addEventListener("input", render); });
   itemsEl.addEventListener("input", render);
   $("btn-pdf").addEventListener("click", downloadPdf);
   $("btn-print").addEventListener("click", printIt);
   $("btn-reset").addEventListener("click", resetAll);
-  $("logout").addEventListener("click", function () { try { sessionStorage.removeItem("bantuin_admin_ok"); } catch (e) {} location.href = "admin.html"; });
+  $("logout").addEventListener("click", function () { API.logout(); location.href = "admin.html"; });
 })();
