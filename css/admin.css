@@ -3,6 +3,7 @@
   --bg:#F4F7F9; --card:#fff; --text:#181c1e; --muted:#434652; --line:#c3c6d4; --danger:#b3261e;
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html,body{margin:0}
 body{font-family:"Poppins",system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);line-height:1.5;-webkit-text-size-adjust:100%}
 a{color:var(--blue)}
