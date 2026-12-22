@@ -100,3 +100,22 @@ table.pv tr:nth-child(even) td{background:#f7fafc}
   .card.preview{box-shadow:none;border-radius:0}
   .pv-head,table.pv th,.pv-total{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+
+/* ---- Pesanan & riwayat ---- */
+select{width:100%;font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--text)}
+.hist{margin-top:24px}
+.hist-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.hist-head h2{margin:0}
+.hist-head input{max-width:320px}
+.tbl-scroll{overflow-x:auto}
+.hist-table{width:100%;border-collapse:collapse;font-size:14px;min-width:640px}
+.hist-table th{text-align:left;font-size:12px;color:var(--muted);font-weight:600;padding:8px 10px;border-bottom:2px solid #e8edf2}
+.hist-table td{padding:10px;border-bottom:1px solid #e8edf2;vertical-align:middle}
+.hist-table .num{text-align:right;white-space:nowrap}
+.hist-table .empty{text-align:center;color:var(--muted);padding:22px}
+.hist-table .acts{white-space:nowrap;text-align:right}
+.hist-table .acts .btn{margin-left:6px}
+.btn.sm{padding:6px 12px;font-size:12px}
+select.st{width:auto;padding:5px 8px;font-size:13px;border-radius:999px}
+.st-baru{background:#e3f2fd}.st-dikerjakan{background:#fff8e1}.st-selesai{background:#e8f5e9}.st-dibayar{background:#c8e6c9}.st-batal{background:#fdecea}
+@media print{.hist{display:none!important}}

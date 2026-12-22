@@ -10,13 +10,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/admin.css" />
+  <script src="js/api.js"></script>
   <script>
     // Gerbang login: tanpa sesi admin, arahkan ke halaman login.
-    (function () {
-      var ok = false;
-      try { ok = sessionStorage.getItem("bantuin_admin_ok") === "1"; } catch (e) {}
-      if (!ok) location.replace("admin.html?next=invoice");
-    })();
+    if (!window.BantuinAPI.session()) location.replace("admin.html?next=invoice");
   </script>
 </head>
 <body>
@@ -44,9 +41,11 @@
           <div class="field"><label for="inv-no">No. Invoice</label><input id="inv-no" type="text" /></div>
           <div class="field"><label for="inv-date">Tanggal</label><input id="inv-date" type="date" /></div>
         </div>
+        <div class="field"><label for="status">Status Pesanan</label>
+          <select id="status"><option value="baru">Baru</option><option value="dikerjakan">Dikerjakan</option><option value="selesai">Selesai</option><option value="dibayar">Dibayar</option><option value="batal">Batal</option></select></div>
         <div class="field"><label for="cust-name">Nama Pelanggan</label><input id="cust-name" type="text" autocomplete="off" /></div>
         <div class="row2">
-          <div class="field"><label for="cust-phone">No. WhatsApp (opsional)</label><input id="cust-phone" type="tel" autocomplete="off" /></div>
+          <div class="field"><label for="cust-phone">No. Telepon / WhatsApp</label><input id="cust-phone" type="tel" autocomplete="off" /></div>
           <div class="field"><label for="cust-addr">Alamat (opsional)</label><input id="cust-addr" type="text" autocomplete="off" /></div>
         </div>
 
@@ -57,6 +56,7 @@
         <div class="field" style="margin-top:16px"><label for="notes">Catatan (opsional)</label><textarea id="notes" placeholder="Contoh: Garansi pekerjaan 7 hari."></textarea></div>
 
         <div class="actions">
+          <button id="btn-save" class="btn btn-primary" type="button">Simpan Pesanan</button>
           <button id="btn-reset" class="btn btn-danger-ghost" type="button">Kosongkan</button>
         </div>
         <p id="msg" class="msg" role="status"></p>
@@ -110,6 +110,20 @@
         </div>
       </section>
     </div>
+
+    <!-- RIWAYAT -->
+    <section class="card hist">
+      <div class="hist-head">
+        <h2>Riwayat Pesanan</h2>
+        <input id="hist-q" type="search" placeholder="Cari nama, telepon, atau no. invoice" />
+      </div>
+      <div class="tbl-scroll">
+        <table class="hist-table">
+          <thead><tr><th>No. Invoice</th><th>Tanggal</th><th>Pelanggan</th><th class="num">Total</th><th>Status</th><th></th></tr></thead>
+          <tbody id="hist-body"><tr><td colspan="6" class="empty">Memuat...</td></tr></tbody>
+        </table>
+      </div>
+    </section>
   </main>
 
   <script src="js/jspdf.umd.min.js"></script>

@@ -29,8 +29,8 @@
       <h1>Masuk Admin</h1>
       <p class="sub">Khusus pengelola Bantuin.</p>
       <div class="field">
-        <label for="u">Username</label>
-        <input id="u" name="username" type="text" autocomplete="username" autocapitalize="none" required />
+        <label for="u">Email</label>
+        <input id="u" name="email" type="email" autocomplete="username" autocapitalize="none" required />
       </div>
       <div class="field">
         <label for="p">Password</label>
@@ -48,41 +48,38 @@
     <div class="tiles">
       <a class="tile" href="invoice.html">
         <b>Invoice Tagihan</b>
-        <span>Buat tagihan dari item perbaikan, lihat tabelnya, dan unduh PDF.</span>
+        <span>Buat tagihan, simpan pesanan ke database, lihat riwayat, dan unduh PDF.</span>
       </a>
     </div>
   </main>
 
+  <script src="js/api.js"></script>
   <script>
     (function () {
-      var KEY = "bantuin_admin_ok";
-      function isIn() { try { return sessionStorage.getItem(KEY) === "1"; } catch (e) { return false; } }
+      var API = window.BantuinAPI;
       function show() {
-        var ok = isIn();
+        var ok = !!API.session();
         document.getElementById("login-view").hidden = ok;
         document.getElementById("dash-view").hidden = !ok;
         document.getElementById("logout").hidden = !ok;
       }
+      var msg = document.getElementById("login-msg");
       document.getElementById("login-form").addEventListener("submit", function (e) {
         e.preventDefault();
-        var u = document.getElementById("u").value.trim();
-        var p = document.getElementById("p").value;
-        if (u === "admin" && p === "admin") {
-          try { sessionStorage.setItem(KEY, "1"); } catch (err) {}
-          document.getElementById("login-msg").textContent = "";
+        var btn = e.target.querySelector("button[type=submit]");
+        btn.disabled = true; msg.textContent = "";
+        API.login(document.getElementById("u").value.trim(), document.getElementById("p").value).then(function () {
+          document.getElementById("p").value = "";
           var next = new URLSearchParams(location.search).get("next");
           if (next === "invoice") { location.href = "invoice.html"; return; }
           show();
-        } else {
-          document.getElementById("login-msg").textContent = "Username atau password salah.";
-        }
+        }).catch(function (err) { msg.textContent = err.message; }).then(function () { btn.disabled = false; });
       });
       document.getElementById("logout").addEventListener("click", function () {
-        try { sessionStorage.removeItem(KEY); } catch (e) {}
-        document.getElementById("p").value = "";
-        show();
+        API.logout(); document.getElementById("p").value = ""; show();
       });
-      show();
+      // Pastikan sesi tersimpan masih milik admin
+      if (API.session()) { API.isAdmin().then(function (ok) { if (!ok) API.logout(); show(); }); } else { show(); }
     })();
   </script>
 </body>
