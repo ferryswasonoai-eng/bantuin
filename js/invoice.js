@@ -183,7 +183,7 @@
     // Pelanggan & tanggal
     var y = 128;
     doc.setTextColor.apply(doc, GREY); doc.setFont("helvetica", "normal"); doc.setFontSize(8);
-    doc.text("UNTUK", M, y);
+    doc.text("CUSTOMER", M, y);
     doc.text("TANGGAL", W - M, y, { align: "right" });
     doc.setTextColor(24, 28, 30); doc.setFont("helvetica", "bold"); doc.setFontSize(12);
     doc.text($("cust-name").value.trim() || "-", M, y + 16);
