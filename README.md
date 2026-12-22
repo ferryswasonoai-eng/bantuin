@@ -1,4 +1,4 @@
-# Bantuin — Reliable Home Services
+# Bantuin — Layanan Rumah Andal
 
 Situs statis (tanpa backend, tanpa database) untuk layanan jasa rumah
 tangga: **Jasa Rakit Furniture**, **Servis AC & Elektronik**, dan
@@ -64,7 +64,7 @@ jadi edit langsung di file terkait:
 
 1. Duplikat salah satu file halaman layanan yang ada (misal `jasa-rakit.html`) sebagai starting point
 2. Ganti konten (judul, harga, deskripsi) sesuai layanan baru
-3. Tambahkan link ke halaman baru itu di dropdown menu "Services" — ada di
+3. Tambahkan link ke halaman baru itu di dropdown menu "Layanan" — ada di
    **setiap file HTML** (index.html, jasa-rakit.html, servis-ac.html,
    serba-bisa.html) karena dropdown-nya di-duplikasi manual, bukan
    komponen shared. Cari blok ini di tiap file:
