@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Invoice Tagihan - Admin Bantuin</title>
+  <link rel="icon" href="/favicon.ico" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/admin.css" />
+  <script>
+    // Gerbang login: tanpa sesi admin, arahkan ke halaman login.
+    (function () {
+      var ok = false;
+      try { ok = sessionStorage.getItem("bantuin_admin_ok") === "1"; } catch (e) {}
+      if (!ok) location.replace("admin.html?next=invoice");
+    })();
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="admin.html">
+        <span class="logo-pill"><img src="images/logo-bantuin.png" alt="Bantuin" /></span>
+        <span class="topbar-title">Invoice Tagihan</span>
+      </a>
+      <span class="spacer"></span>
+      <a class="btn btn-ghost" href="admin.html">Dashboard</a>
+      <button id="logout" class="btn btn-ghost" type="button">Keluar</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <h1>Buat Invoice</h1>
+    <p class="sub">Isi item perbaikan, jumlah, dan harga. Tabel tagihan di kanan terhitung otomatis dan siap diunduh sebagai PDF.</p>
+
+    <div class="grid">
+      <!-- FORM -->
+      <section class="card form-col">
+        <h2>Data Tagihan</h2>
+        <div class="row2">
+          <div class="field"><label for="inv-no">No. Invoice</label><input id="inv-no" type="text" /></div>
+          <div class="field"><label for="inv-date">Tanggal</label><input id="inv-date" type="date" /></div>
+        </div>
+        <div class="field"><label for="cust-name">Nama Pelanggan</label><input id="cust-name" type="text" autocomplete="off" /></div>
+        <div class="row2">
+          <div class="field"><label for="cust-phone">No. WhatsApp (opsional)</label><input id="cust-phone" type="tel" autocomplete="off" /></div>
+          <div class="field"><label for="cust-addr">Alamat (opsional)</label><input id="cust-addr" type="text" autocomplete="off" /></div>
+        </div>
+
+        <h2 style="margin-top:8px">Item Perbaikan</h2>
+        <div id="items" class="items"></div>
+        <button id="add-item" class="btn btn-line" type="button">+ Tambah item</button>
+
+        <div class="field" style="margin-top:16px"><label for="notes">Catatan (opsional)</label><textarea id="notes" placeholder="Contoh: Garansi pekerjaan 7 hari."></textarea></div>
+
+        <div class="actions">
+          <button id="btn-reset" class="btn btn-danger-ghost" type="button">Kosongkan</button>
+        </div>
+        <p id="msg" class="msg" role="status"></p>
+      </section>
+
+      <!-- OUTPUT -->
+      <section class="card preview" id="invoice-preview">
+        <div class="pv-head">
+          <span class="lp"><img src="images/logo-bantuin.png" alt="Bantuin" /></span>
+          <div class="ttl"><b>INVOICE</b><span id="pv-no">-</span></div>
+        </div>
+        <div class="pv-body">
+          <div class="pv-meta">
+            <div>
+              <div class="lbl">Ditagihkan kepada</div>
+              <b id="pv-name">-</b>
+              <div id="pv-contact"></div>
+            </div>
+            <div class="r">
+              <div class="lbl">Tanggal</div>
+              <b id="pv-date">-</b>
+            </div>
+          </div>
+
+          <table class="pv">
+            <thead>
+              <tr>
+                <th class="ctr c-no">No</th>
+                <th>Item Perbaikan</th>
+                <th class="ctr c-qty">Qty</th>
+                <th class="num c-pr">Harga Satuan</th>
+                <th class="num c-tot">Total</th>
+              </tr>
+            </thead>
+            <tbody id="pv-body"></tbody>
+          </table>
+
+          <div class="pv-total"><span>TOTAL TAGIHAN</span><span id="pv-grand">Rp 0</span></div>
+
+          <div class="pay">
+            <h3>Pembayaran via transfer ke rekening a.n. <span id="pay-holder"></span></h3>
+            <div id="pay-list"></div>
+          </div>
+
+          <div id="pv-note" class="pv-note"></div>
+          <div class="pv-foot">Terima kasih telah menggunakan jasa Bantuin.<br />WhatsApp 0811-7255-11 &middot; bantuin-an1.pages.dev</div>
+        </div>
+        <div class="pv-actions no-print">
+          <button id="btn-pdf" class="btn btn-primary" type="button">Unduh PDF</button>
+          <button id="btn-print" class="btn btn-navy" type="button">Cetak</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="js/jspdf.umd.min.js"></script>
+  <script src="js/jspdf.plugin.autotable.min.js"></script>
+  <script src="js/invoice.js"></script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Admin Bantuin</title>
+  <link rel="icon" href="/favicon.ico" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/admin.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">
+        <span class="logo-pill"><img src="images/logo-bantuin.png" alt="Bantuin" /></span>
+        <span class="topbar-title">Admin</span>
+      </a>
+      <span class="spacer"></span>
+      <button id="logout" class="btn btn-ghost" type="button" hidden>Keluar</button>
+    </div>
+  </header>
+
+  <!-- Login -->
+  <main id="login-view" class="login-wrap" hidden>
+    <form id="login-form" class="card login-card" autocomplete="on">
+      <h1>Masuk Admin</h1>
+      <p class="sub">Khusus pengelola Bantuin.</p>
+      <div class="field">
+        <label for="u">Username</label>
+        <input id="u" name="username" type="text" autocomplete="username" autocapitalize="none" required />
+      </div>
+      <div class="field">
+        <label for="p">Password</label>
+        <input id="p" name="password" type="password" autocomplete="current-password" required />
+      </div>
+      <button class="btn btn-primary" type="submit" style="width:100%">Masuk</button>
+      <p id="login-msg" class="msg err" role="alert"></p>
+    </form>
+  </main>
+
+  <!-- Dashboard -->
+  <main id="dash-view" class="wrap" hidden>
+    <h1>Dashboard Admin</h1>
+    <p class="sub">Pilih menu yang ingin dibuka.</p>
+    <div class="tiles">
+      <a class="tile" href="invoice.html">
+        <b>Invoice Tagihan</b>
+        <span>Buat tagihan dari item perbaikan, lihat tabelnya, dan unduh PDF.</span>
+      </a>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      var KEY = "bantuin_admin_ok";
+      function isIn() { try { return sessionStorage.getItem(KEY) === "1"; } catch (e) { return false; } }
+      function show() {
+        var ok = isIn();
+        document.getElementById("login-view").hidden = ok;
+        document.getElementById("dash-view").hidden = !ok;
+        document.getElementById("logout").hidden = !ok;
+      }
+      document.getElementById("login-form").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var u = document.getElementById("u").value.trim();
+        var p = document.getElementById("p").value;
+        if (u === "admin" && p === "admin") {
+          try { sessionStorage.setItem(KEY, "1"); } catch (err) {}
+          document.getElementById("login-msg").textContent = "";
+          var next = new URLSearchParams(location.search).get("next");
+          if (next === "invoice") { location.href = "invoice.html"; return; }
+          show();
+        } else {
+          document.getElementById("login-msg").textContent = "Username atau password salah.";
+        }
+      });
+      document.getElementById("logout").addEventListener("click", function () {
+        try { sessionStorage.removeItem(KEY); } catch (e) {}
+        document.getElementById("p").value = "";
+        show();
+      });
+      show();
+    })();
+  </script>
+</body>
+</html>
