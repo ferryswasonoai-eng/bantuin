@@ -1,4 +1,4 @@
-/* Invoice Tagihan Bantuin: form -> tabel -> PDF (jsPDF + autoTable, dimuat lokal). */
+/* Nota Jasa Bantuin: form -> tabel -> PDF (jsPDF + autoTable, dimuat lokal). */
 (function () {
   "use strict";
 
@@ -176,7 +176,7 @@
       doc.setTextColor.apply(doc, NAVY); doc.setFont("helvetica", "bold"); doc.setFontSize(18); doc.text("Bantuin", M + 75, 54, { align: "center" });
     }
     doc.setTextColor(255, 255, 255); doc.setFont("helvetica", "bold"); doc.setFontSize(26);
-    doc.text("TAGIHAN", W - M, 52, { align: "right" });
+    doc.text("NOTA JASA", W - M, 52, { align: "right" });
     doc.setFont("helvetica", "normal"); doc.setFontSize(10); doc.setTextColor(159, 231, 241);
     doc.text(no, W - M, 72, { align: "right" });
 
@@ -270,7 +270,7 @@
     if (!window.jspdf || !window.jspdf.jsPDF) { say("Library PDF belum termuat. Muat ulang halaman.", "err"); return; }
     loadLogo().then(function (logo) {
       var doc = buildPdf(state, logo);
-      var name = "invoice-" + ($("inv-no").value.trim() || "bantuin").toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + (slug($("cust-name").value) || "pelanggan") + ".pdf";
+      var name = "nota-jasa-" + ($("inv-no").value.trim() || "bantuin").toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + (slug($("cust-name").value) || "pelanggan") + ".pdf";
       doc.save(name);
       say("PDF diunduh: " + name, "ok");
       commitNo();
