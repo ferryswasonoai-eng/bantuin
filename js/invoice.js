@@ -1,4 +1,4 @@
-/* Invoice Tagihan Bantuin: form -> tabel -> PDF (jsPDF + autoTable, dimuat lokal). */
+/* Nota Jasa Bantuin: form -> tabel -> PDF (jsPDF + autoTable, dimuat lokal). */
 (function () {
   "use strict";
 
@@ -8,7 +8,7 @@
     { bank: "BCA", no: "7615 2921 50" },
     { bank: "BSI", no: "7903 0979 78" }
   ];
-  var CONTACT = "WhatsApp 0811-7255-11  |  bantuin-an1.pages.dev";
+  var CONTACT = "Ada pertanyaan? Chat WhatsApp 0811-7255-11  |  bantuin-an1.pages.dev";
   var NAVY = [0, 43, 91], TEAL = [38, 198, 218], TEAL_DARK = [0, 56, 64], GREY = [67, 70, 82];
   var SEQ_KEY = "bantuin_inv_seq";
 
@@ -61,9 +61,9 @@
     var row = document.createElement("div");
     row.className = "item";
     row.innerHTML =
-      '<div class="name"><label>Item perbaikan</label><input type="text" class="i-name" placeholder="Contoh: Ganti keran dapur" autocomplete="off" /></div>' +
-      '<div class="q"><label>Qty</label><input type="text" inputmode="numeric" class="i-qty" /></div>' +
-      '<div class="p"><label>Harga satuan (Rp)</label><input type="text" inputmode="numeric" class="i-price" placeholder="0" /></div>' +
+      '<div class="name"><label>Pekerjaan</label><input type="text" class="i-name" placeholder="Contoh: Ganti keran dapur" autocomplete="off" /></div>' +
+      '<div class="q"><label>Jumlah</label><input type="text" inputmode="numeric" class="i-qty" /></div>' +
+      '<div class="p"><label>Harga per item (Rp)</label><input type="text" inputmode="numeric" class="i-price" placeholder="0" /></div>' +
       '<div class="tot">Total: <b class="i-total">Rp 0</b></div>' +
       '<div class="x"><button type="button" class="icon-btn" aria-label="Hapus item" title="Hapus item">&times;</button></div>';
     row.querySelector(".i-name").value = data.name || "";
@@ -176,14 +176,14 @@
       doc.setTextColor.apply(doc, NAVY); doc.setFont("helvetica", "bold"); doc.setFontSize(18); doc.text("Bantuin", M + 75, 54, { align: "center" });
     }
     doc.setTextColor(255, 255, 255); doc.setFont("helvetica", "bold"); doc.setFontSize(26);
-    doc.text("INVOICE", W - M, 52, { align: "right" });
+    doc.text("NOTA JASA", W - M, 52, { align: "right" });
     doc.setFont("helvetica", "normal"); doc.setFontSize(10); doc.setTextColor(159, 231, 241);
     doc.text(no, W - M, 72, { align: "right" });
 
     // Pelanggan & tanggal
     var y = 128;
     doc.setTextColor.apply(doc, GREY); doc.setFont("helvetica", "normal"); doc.setFontSize(8);
-    doc.text("DITAGIHKAN KEPADA", M, y);
+    doc.text("UNTUK", M, y);
     doc.text("TANGGAL", W - M, y, { align: "right" });
     doc.setTextColor(24, 28, 30); doc.setFont("helvetica", "bold"); doc.setFontSize(12);
     doc.text($("cust-name").value.trim() || "-", M, y + 16);
@@ -198,7 +198,7 @@
     doc.autoTable({
       startY: yy + 24,
       margin: { left: M, right: M, bottom: 70 },
-      head: [["No", "Item Perbaikan", "Qty", "Harga Satuan", "Total"]],
+      head: [["No", "Pekerjaan", "Jml", "Harga", "Jumlah"]],
       body: state.items.map(function (it, i) { return [String(i + 1), it.name, String(it.qty), rp(it.price), rp(it.total)]; }),
       theme: "plain",
       styles: { font: "helvetica", fontSize: 10, cellPadding: 7, textColor: [24, 28, 30], lineColor: [232, 237, 242], lineWidth: { bottom: 0.6 } },
@@ -220,7 +220,7 @@
 
     doc.setFillColor.apply(doc, TEAL); doc.roundedRect(M, fy, W - 2 * M, 38, 8, 8, "F");
     doc.setTextColor.apply(doc, TEAL_DARK); doc.setFont("helvetica", "bold"); doc.setFontSize(11);
-    doc.text("TOTAL TAGIHAN", M + 16, fy + 24);
+    doc.text("TOTAL YANG DIBAYAR", M + 16, fy + 24);
     doc.setFontSize(15); doc.text(rp(state.grand), W - M - 16, fy + 25, { align: "right" });
 
     // Pembayaran
@@ -228,7 +228,7 @@
     var boxH = 28 + BANKS.length * 18 + 12;
     doc.setDrawColor(195, 198, 212); doc.setLineDashPattern([3, 3], 0); doc.roundedRect(M, py, W - 2 * M, boxH, 8, 8, "S"); doc.setLineDashPattern([], 0);
     doc.setTextColor.apply(doc, NAVY); doc.setFont("helvetica", "bold"); doc.setFontSize(10);
-    doc.text("Pembayaran via transfer ke rekening a.n. " + HOLDER, M + 16, py + 20);
+    doc.text("Cara bayar: transfer ke salah satu rekening a.n. " + HOLDER, M + 16, py + 20);
     BANKS.forEach(function (b, i) {
       var ly = py + 42 + i * 18;
       doc.setFont("helvetica", "bold"); doc.setTextColor(24, 28, 30); doc.setFontSize(11); doc.text(b.bank, M + 16, ly);
@@ -250,7 +250,7 @@
       doc.setPage(p);
       doc.setDrawColor(232, 237, 242); doc.line(M, H - 54, W - M, H - 54);
       doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.setTextColor.apply(doc, GREY);
-      doc.text("Terima kasih telah menggunakan jasa Bantuin.", W / 2, H - 38, { align: "center" });
+      doc.text("Terima kasih sudah percaya sama Bantuin!", W / 2, H - 38, { align: "center" });
       doc.text(CONTACT, W / 2, H - 25, { align: "center" });
       if (pages > 1) doc.text(p + " / " + pages, W - M, H - 25, { align: "right" });
     }
@@ -270,7 +270,7 @@
     if (!window.jspdf || !window.jspdf.jsPDF) { say("Library PDF belum termuat. Muat ulang halaman.", "err"); return; }
     loadLogo().then(function (logo) {
       var doc = buildPdf(state, logo);
-      var name = "invoice-" + ($("inv-no").value.trim() || "bantuin").toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + (slug($("cust-name").value) || "pelanggan") + ".pdf";
+      var name = "nota-jasa-" + ($("inv-no").value.trim() || "bantuin").toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + (slug($("cust-name").value) || "pelanggan") + ".pdf";
       doc.save(name);
       say("PDF diunduh: " + name, "ok");
       commitNo();
