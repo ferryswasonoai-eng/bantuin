@@ -8,7 +8,7 @@
     { bank: "BCA", no: "7615 2921 50" },
     { bank: "BSI", no: "7903 0979 78" }
   ];
-  var CONTACT = "Ada pertanyaan? Chat WhatsApp 0811-7255-11  |  bantuin-an1.pages.dev";
+  var CONTACT = "Ada pertanyaan? WhatsApp 0811-7255-11  |  bantuin.yuuk@gmail.com";
   var NAVY = [0, 43, 91], TEAL = [38, 198, 218], TEAL_DARK = [0, 56, 64], GREY = [67, 70, 82];
   var SEQ_KEY = "bantuin_inv_seq";
 
